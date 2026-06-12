@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>M o o n — 매일 밤 찾아오는 하루 종료 신호</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+
+/* ══════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════ */
+:root {
+  /* 배경 — 브랜드 네이비 */
+  --bg:          #2E3A44;
+  --bg-mid:      #263238;
+  --bg-card:     #1f2c35;
+  --bg-card2:    #243038;
+
+  /* 텍스트 — 브랜드 크림/세이지 계열, 가독성 우선 */
+  --green-hi:    #A8B8A1;   /* 헤드라인, 강조 — 브랜드 세이지 */
+  --green-body:  #D6D1CB;   /* 본문 메인 — 브랜드 스톤, 가독성 최우선 */
+  --green-sub:   #E6CFC3;   /* 서브/강조 — 브랜드 크림 */
+  --green-muted: #8fa898;   /* 흐린 텍스트, 캡션 */
+  --green-accent:#A8B8A1;   /* CTA 버튼 — 브랜드 세이지 */
+
+  /* 선 */
+  --line:        rgba(168,184,161,0.15);
+  --line-m:      rgba(168,184,161,0.25);
+
+  --radius: 0px;
+  --f: 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+}
+
+/* ══════════════════════════════════════════
+   RESET
+══════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background: var(--bg);
+  color: var(--green-body);
+  font-family: var(--f);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 2.0;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+
+/* ══════════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════════ */
+.r {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .85s cubic-bezier(.4,0,.2,1),
+              transform .85s cubic-bezier(.4,0,.2,1);
+}
+.r.on { opacity:1; transform:translateY(0); }
+.r.d1 { transition-delay:.12s }
+.r.d2 { transition-delay:.24s }
+.r.d3 { transition-delay:.36s }
+@media (prefers-reduced-motion:reduce) { .r { opacity:1; transform:none; transition:none; } }
+
+/* ══════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════ */
+.w { max-width:540px; margin:0 auto; padding:0 24px; }
+.sec { padding:108px 24px; max-width:540px; margin:0 auto; }
+.sec--full { max-width:100%; padding:96px 40px; }
+
+/* ══════════════════════════════════════════
+   MEDIA BLOCK (영상/이미지)
+══════════════════════════════════════════ */
+.media {
+  width:100%;
+  background: var(--bg-card);
+  overflow:hidden;
+  position:relative;
+}
+.media video, .media img {
+  width:100%; display:block;
+}
+.media video { opacity:.55; }
+.media img   { opacity:.6;  object-fit:cover; max-height:300px; }
+/* 폴백 플레이스홀더 */
+.media__ph {
+  display:none;
+  width:100%;
+  aspect-ratio:16/9;
+  align-items:center;
+  justify-content:center;
+  background: var(--bg-card);
+}
+.media__ph span {
+  font-size:10px; letter-spacing:.3em;
+  color:var(--green-muted); text-transform:uppercase;
+}
+
+/* ══════════════════════════════════════════
+   S1 — HERO
+══════════════════════════════════════════ */
+/*
+  [VIDEO] hero_bg.mp4
+  어두운 사무실, 모니터 빛, 지친 표정 or 야근 장면
+  fullscreen bg, opacity .16
+*/
+.hero {
+  position:relative;
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:100px 28px 80px;
+  overflow:hidden;
+}
+.hero__bg {
+  position:absolute; inset:0; overflow:hidden;
+}
+.hero__bg video {
+  width:100%; height:100%;
+  object-fit:cover; opacity:.16;
+}
+.hero__bg-ph {
+  width:100%; height:100%;
+  background: radial-gradient(ellipse at 60% 40%,
+    #1f3040 0%, var(--bg) 70%);
+}
+.hero__vig {
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse at center,
+    transparent 25%, rgba(11,17,32,.65) 100%);
+}
+.hero__fade {
+  position:absolute; bottom:0; left:0; right:0; height:220px;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+}
+
+.hero__body { position:relative; z-index:2; }
+
+.hero__eyebrow {
+  font-size:11px; letter-spacing:.55em;
+  color:var(--green-sub); text-transform:uppercase;
+  margin-bottom:56px; display:block;
+}
+
+.hero__h1 {
+  font-size: clamp(36px, 9.5vw, 62px);
+  font-weight:400;
+  line-height:1.2;
+  letter-spacing:-.025em;
+  color: var(--green-sub);
+  margin-bottom:28px;
+}
+
+.hero__sub {
+  font-size: clamp(15px, 3.8vw, 17px);
+  color: var(--green-sub);
+  line-height:1.85;
+  margin-bottom:68px;
+}
+
+/* ══════════════════════════════════════════
+   CTA BUTTON
+══════════════════════════════════════════ */
+.btn {
+  display:inline-flex; align-items:center; gap:10px;
+  padding:17px 38px;
+  background: var(--green-accent);
+  color: #2E3A44;
+  font-family:var(--f); font-size:14px;
+  font-weight:600; letter-spacing:.05em;
+  border:none; cursor:pointer;
+  transition: background .2s, transform .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:hover { background:#bfcdb8; transform:translateY(-1px); }
+.btn:active { transform:translateY(0); }
+.btn--ghost {
+  background:transparent;
+  color:var(--green-accent);
+  border:1px solid rgba(168,184,161,.4);
+}
+.btn--ghost:hover { background:rgba(168,184,161,.08); }
+.btn--lg { padding:20px 52px; font-size:15px; }
+
+/* ══════════════════════════════════════════
+   S2 — 공감
+══════════════════════════════════════════ */
+/*
+  [VIDEO] scroll_phone.mp4
+  누워서 재밌지도 않은 쇼츠 넘기는 장면
+*/
+.emp__text {
+  font-size: clamp(17px,4.5vw,20px);
+  color: var(--green-body);
+  line-height:2.15; margin-bottom:40px;
+  font-weight:400;
+}
+.emp__text em {
+  font-style:normal; color:var(--green-sub); font-weight:500;
+}
+.emp__punch {
+  font-size: clamp(18px,5vw,22px);
+  font-weight:500;
+  color:var(--green-sub);
+  line-height:1.65;
+  padding-top:40px;
+  border-top:1px solid var(--line-m);
+  margin-top:48px;
+}
+
+/* ══════════════════════════════════════════
+   S3 — 문제 정의
+══════════════════════════════════════════ */
+/*
+  배경: 풀블리드 진한 남색 카드
+*/
+.prob {
+  background: var(--bg-card);
+  padding:96px 40px;
+  text-align:center;
+}
+.prob__p {
+  font-size: clamp(20px,5.5vw,28px);
+  font-weight:400; line-height:1.8;
+  color:var(--green-body);
+  max-width:460px; margin:0 auto;
+}
+.prob__p strong {
+  color:var(--green-sub); font-weight:600;
+  display:block; margin-top:20px;
+}
+
+/* ══════════════════════════════════════════
+   S4 — 표류자 vs 설계자
+══════════════════════════════════════════ */
+/*
+  [VIDEO] drift_night.mp4 / design_night.mp4
+*/
+.vs__hd {
+  text-align:center; margin-bottom:60px;
+}
+.vs__hd h2 {
+  font-size: clamp(20px,5vw,26px);
+  font-weight:300; line-height:1.6;
+  color:var(--green-hi);
+}
+
+.vs__grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+@media(max-width:480px){ .vs__grid{ grid-template-columns:1fr; } }
+
+.vs__card {
+  background:var(--bg-card2);
+  overflow:hidden;
+}
+.vs__card video {
+  width:100%; display:block; opacity:.6;
+  aspect-ratio:4/3; object-fit:cover;
+}
+.vs__card__ph {
+  display:none; width:100%; aspect-ratio:4/3;
+  align-items:center; justify-content:center;
+  background:var(--bg-card);
+}
+.vs__card__ph span {
+  font-size:10px; letter-spacing:.25em;
+  color:var(--green-muted); text-transform:uppercase;
+}
+.vs__card__body { padding:24px 22px 28px; }
+
+.vs__tag {
+  font-size:10px; letter-spacing:.4em;
+  text-transform:uppercase; margin-bottom:12px;
+  display:block;
+}
+.vs__card--d .vs__tag { color:var(--green-muted); }
+.vs__card--s .vs__tag { color:var(--green-sub); }
+
+.vs__title {
+  font-size:17px; font-weight:400;
+  color:var(--green-hi); margin-bottom:18px;
+  line-height:1.4;
+}
+.vs__list {
+  list-style:none; font-size:13px;
+  color:var(--green-sub); line-height:2.2;
+}
+.vs__flow {
+  margin-top:20px; padding-top:16px;
+  border-top:1px solid var(--line);
+  font-size:12px; color:var(--green-muted);
+  line-height:2.0;
+}
+
+.vs__close {
+  margin-top:52px; text-align:center;
+  font-size:15px; color:var(--green-body);
+  line-height:2.0;
+}
+.vs__close em {
+  font-style:normal; color:var(--green-hi);
+  display:block; margin-top:10px; font-size:17px;
+}
+
+/* ══════════════════════════════════════════
+   S5 — 모온 소개
+══════════════════════════════════════════ */
+/*
+  [IMAGE] desk_night.png — 밤 책상, 차 한잔, 램프
+  [VIDEO] transition.mp4
+*/
+.intro__img {
+  width:100%; max-height:300px;
+  object-fit:cover; display:block;
+  opacity:.58; margin-bottom:52px;
+  background:var(--bg-card);
+}
+.intro__img-ph {
+  display:none; width:100%; height:220px;
+  align-items:center; justify-content:center;
+  background:var(--bg-card); margin-bottom:52px;
+}
+.intro__img-ph span {
+  font-size:10px; letter-spacing:.25em;
+  color:var(--green-muted); text-transform:uppercase;
+}
+.intro__h2 {
+  font-size: clamp(24px,6.5vw,34px);
+  font-weight:300; line-height:1.4;
+  letter-spacing:-.02em;
+  color:var(--green-hi); margin-bottom:36px;
+}
+.intro__p {
+  font-size:16px; color:var(--green-body);
+  line-height:2.2; margin-bottom:28px;
+}
+.intro__rule {
+  width:28px; height:1px;
+  background:var(--line-m); margin:32px 0;
+}
+.intro__note {
+  font-size:16px; font-weight:400;
+  color:var(--green-hi); line-height:1.85;
+}
+
+/* ══════════════════════════════════════════
+   S6 — 창업자 이야기
+══════════════════════════════════════════ */
+.founder {
+  background:var(--bg-card);
+  padding:96px 40px; text-align:center;
+}
+.founder__label {
+  font-size:10px; letter-spacing:.45em;
+  text-transform:uppercase;
+  color:var(--green-muted); margin-bottom:36px;
+}
+.founder__text {
+  font-size: clamp(16px,4.5vw,19px);
+  color:var(--green-body); line-height:2.1;
+  max-width:460px; margin:0 auto;
+}
+.founder__text strong {
+  color:var(--green-hi); font-weight:400;
+}
+
+/* ══════════════════════════════════════════
+   S7 — 가입 흐름 (찾아오는 서비스)
+══════════════════════════════════════════ */
+.push__h2 {
+  font-size: clamp(22px,6vw,30px);
+  font-weight:300; color:var(--green-hi);
+  line-height:1.5; margin-bottom:52px;
+}
+.push__cmp {
+  display:grid; grid-template-columns:1fr auto 1fr;
+  align-items:center; gap:16px;
+  margin-bottom:44px;
+}
+.push__lbl {
+  font-size:10px; letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--green-muted); margin-bottom:10px;
+}
+.push__txt {
+  font-size:14px; color:var(--green-sub); line-height:2.0;
+}
+.push__arr {
+  font-size:22px; color:var(--green-sub); opacity:.5;
+  text-align:center;
+}
+.push__end {
+  font-size:14px; color:var(--green-muted);
+  letter-spacing:.05em;
+}
+
+.flow__h2 {
+  font-size: clamp(19px,5vw,24px);
+  font-weight:300; color:var(--green-hi);
+  line-height:1.5; margin-bottom:48px;
+  margin-top:72px;
+}
+.flow__steps { display:flex; flex-direction:column; }
+.flow__step {
+  display:grid; grid-template-columns:28px 1fr;
+  gap:20px; padding:22px 0;
+  border-bottom:1px solid var(--line);
+}
+.flow__step:last-child { border-bottom:none; }
+.flow__n {
+  font-size:12px; color:var(--green-sub);
+  opacity:.6; padding-top:2px; font-weight:400;
+}
+.flow__t strong {
+  display:block; font-size:15px;
+  font-weight:400; color:var(--green-hi);
+  margin-bottom:3px;
+}
+.flow__t span {
+  font-size:13px; color:var(--green-muted);
+}
+
+/* ══════════════════════════════════════════
+   S8 — 과학적 근거
+══════════════════════════════════════════ */
+/*
+  [IMAGE] evidence_icons.png
+  아이콘 4개 일러스트
+*/
+.ev__intro {
+  font-size: clamp(20px,5vw,26px);
+  font-weight:300; color:var(--green-hi);
+  line-height:1.55; margin-bottom:48px;
+}
+.ev__icons {
+  width:100%; display:block;
+  margin-bottom:52px; opacity:.78;
+}
+.ev__icons-ph {
+  display:none; width:100%; height:90px;
+  align-items:center; justify-content:center;
+  background:var(--bg-card); margin-bottom:52px;
+}
+.ev__icons-ph span {
+  font-size:10px; letter-spacing:.25em;
+  color:var(--green-muted); text-transform:uppercase;
+}
+.ev__list { display:flex; flex-direction:column; gap:44px; }
+.ev__item {
+  padding-left:20px;
+  border-left:2px solid var(--line-m);
+}
+.ev__item--hi { border-left-color:var(--green-sub); }
+.ev__name {
+  font-size:16px; font-weight:600;
+  color:var(--green-sub); margin-bottom:9px;
+}
+.ev__desc {
+  font-size:15px; color:var(--green-body);
+  line-height:2.0; margin-bottom:9px; font-weight:400;
+}
+.ev__cite {
+  font-size:12px; color:var(--green-muted);
+  line-height:1.7; font-style:italic;
+}
+.ev__link {
+  display:inline-block; margin-top:7px;
+  font-size:11px; color:var(--green-sub);
+  opacity:.7; letter-spacing:.04em;
+  border-bottom:1px solid rgba(106,153,114,.3);
+  padding-bottom:1px;
+}
+.ev__link:hover { opacity:1; }
+
+/* ══════════════════════════════════════════
+   S9 — 베타
+══════════════════════════════════════════ */
+.beta {
+  background:var(--bg-card);
+  padding:88px 40px; text-align:center;
+}
+.beta__badge {
+  display:inline-block; padding:5px 14px;
+  border:1px solid var(--line-m);
+  font-size:10px; letter-spacing:.35em;
+  text-transform:uppercase;
+  color:var(--green-muted); margin-bottom:28px;
+}
+.beta__h2 {
+  font-size: clamp(19px,5vw,23px);
+  font-weight:300; color:var(--green-hi);
+  line-height:1.6; margin-bottom:24px;
+}
+.beta__p {
+  font-size:15px; color:var(--green-body);
+  line-height:2.0; opacity:.8;
+  max-width:400px; margin:0 auto 8px;
+}
+.beta__free {
+  margin-top:28px; font-size:13px;
+  color:var(--green-sub); letter-spacing:.07em;
+}
+
+/* ══════════════════════════════════════════
+   S10 — Q&A
+══════════════════════════════════════════ */
+.qa__h2 {
+  font-size: clamp(19px,5vw,23px);
+  font-weight:300; color:var(--green-hi);
+  margin-bottom:44px;
+}
+.qa__item { border-top:1px solid var(--line); }
+.qa__item:last-child { border-bottom:1px solid var(--line); }
+.qa__q {
+  display:flex; justify-content:space-between;
+  align-items:flex-start; gap:16px;
+  padding:22px 0; cursor:pointer;
+  font-size:15px; font-weight:400;
+  color:var(--green-hi);
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.qa__q-t { flex:1; line-height:1.6; }
+.qa__ico {
+  width:20px; height:20px; flex-shrink:0;
+  position:relative; margin-top:2px;
+}
+.qa__ico::before, .qa__ico::after {
+  content:''; position:absolute;
+  background:var(--green-muted);
+  border-radius:1px;
+  transition: transform .3s, opacity .3s;
+}
+.qa__ico::before { width:12px; height:1px; top:50%; left:50%; transform:translate(-50%,-50%); }
+.qa__ico::after  { width:1px; height:12px; top:50%; left:50%; transform:translate(-50%,-50%); }
+.qa__item.open .qa__ico::after { transform:translate(-50%,-50%) rotate(90deg); opacity:0; }
+.qa__a {
+  display:none; padding:0 0 22px;
+  font-size:14px; color:var(--green-body);
+  line-height:2.1; opacity:.82;
+}
+.qa__item.open .qa__a { display:block; }
+
+/* ══════════════════════════════════════════
+   S11 — 선언
+══════════════════════════════════════════ */
+.decl {
+  text-align:center;
+  padding:108px 24px; max-width:540px; margin:0 auto;
+}
+.decl__p {
+  font-size: clamp(17px,5vw,21px);
+  font-weight:300; color:var(--green-sub);
+  line-height:2.0;
+}
+.decl__p strong {
+  font-weight:400; color:var(--green-hi);
+}
+
+/* ══════════════════════════════════════════
+   S12 — 최종 CTA
+══════════════════════════════════════════ */
+/*
+  [VIDEO] morning_light.mp4
+  새벽빛 창문, 희망적 분위기, opacity .18
+*/
+.final {
+  position:relative; min-height:90svh;
+  display:flex; align-items:center;
+  justify-content:center; text-align:center;
+  padding:120px 28px; overflow:hidden;
+}
+.final__bg { position:absolute; inset:0; overflow:hidden; }
+.final__bg video {
+  width:100%; height:100%;
+  object-fit:cover; opacity:.16;
+}
+.final__bg-ph {
+  width:100%; height:100%;
+  background: radial-gradient(ellipse at 50% 30%,
+    #0d2218 0%, var(--bg) 70%);
+}
+.final__ov {
+  position:absolute; inset:0;
+  background: linear-gradient(to top,
+    rgba(11,17,32,.92) 0%,
+    rgba(11,17,32,.45) 55%,
+    rgba(11,17,32,.75) 100%);
+}
+.final__c {
+  position:relative; z-index:2;
+  max-width:460px;
+}
+.final__h2 {
+  font-size: clamp(26px,7.5vw,42px);
+  font-weight:300; line-height:1.4;
+  letter-spacing:-.02em;
+  color:var(--green-hi); margin-bottom:18px;
+}
+.final__sub {
+  font-size:15px; color:var(--green-sub);
+  opacity:.75; margin-bottom:52px;
+  line-height:1.9;
+}
+.final__brand {
+  margin-top:44px; font-size:11px;
+  letter-spacing:.5em; text-transform:uppercase;
+  color:var(--green-muted); opacity:.5;
+}
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+footer {
+  padding:36px 24px; text-align:center;
+  border-top:1px solid var(--line);
+}
+footer p {
+  font-size:11px; color:var(--green-muted);
+  letter-spacing:.2em; opacity:.55;
+}
+
+/* ══════════════════════════════════════════
+   MOBILE FINE-TUNE
+══════════════════════════════════════════ */
+@media(max-width:480px){
+  .sec { padding:88px 20px; }
+  .sec--full { padding:80px 24px; }
+  .prob { padding:80px 24px; }
+  .founder { padding:80px 24px; }
+  .beta { padding:72px 24px; }
+  .push__cmp { gap:10px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══ S1: HERO ════════════════════════════ -->
+<section class="hero">
+  <div class="hero__bg">
+    <!-- [VIDEO] hero_bg.mp4 — 야근 오피스, 모니터빛, 지친 표정 -->
+    <video autoplay muted loop playsinline>
+      <source src="hero_bg.mp4" type="video/mp4">
+    </video>
+    <div class="hero__bg-ph"></div>
+  </div>
+  <div class="hero__vig"></div>
+  <div class="hero__fade"></div>
+
+  <div class="hero__body">
+    <span class="hero__eyebrow r">M o o n</span>
+    <h1 class="hero__h1 r d1">
+      퇴근했는데<br>왜 아직도<br>회사에 있나요?
+    </h1>
+    <p class="hero__sub r d2">
+      몸은 집에 왔는데<br>
+      생각은 아직 회사에 남아 있습니다.
+    </p>
+    <a href="https://pf.kakao.com/_xdNdxhX"
+       class="btn r d3"
+       target="_blank" rel="noopener">
+      오늘 밤 모온 시작하기
+    </a>
+  </div>
+</section>
+
+
+<!-- ══ S2: 공감 ════════════════════════════ -->
+<section class="sec">
+  <p class="emp__text r">
+    침대에 누웠습니다.<br>
+    생각하지 말자고 했는데<br>
+    <em>손이 먼저 폰을 켭니다.</em><br><br>
+    <em>억울했던 말이 떠오르고</em><br>
+    <em>오늘 있었던 장면이 반복됩니다.</em><br><br>
+    결국 쇼츠를 보다가 잠이 듭니다.
+  </p>
+
+  <!-- [VIDEO] scroll_phone.mp4— 누워서 쇼츠 넘기는 장면 -->
+  <div class="media r">
+    <video autoplay muted loop playsinline>
+      <source src="scroll_phone.mp4" type="video/mp4">
+    </video>
+    <div class="media__ph"><span>video · 핸드폰 스크롤</span></div>
+  </div>
+
+  <p class="emp__punch r">
+    이게 쉬는 건지<br>모르겠습니다.
+  </p>
+</section>
+
+
+<!-- ══ S3: 문제 정의 ════════════════════════ -->
+<div class="prob">
+  <p class="prob__p r">
+    사람들은 쉬지 못합니다.<br>
+    생각을 끄지 못하기 때문이 아닙니다.<br>
+    <strong>오늘을 끝내지 못하기 때문입니다.</strong>
+  </p>
+</div>
+
+
+<!-- ══ S4: 표류자 vs 설계자 ════════════════ -->
+<section class="sec">
+  <div class="vs__hd r">
+    <h2>당신은 지금<br>어떻게 하루를 끝내고 있나요?</h2>
+  </div>
+  <!-- [IMAGE] vs_infographic.png — 표류자/설계자 인포그래픽 -->
+  <img src="vs_infographic.png"
+       alt="표류자 vs 설계자 비교"
+       class="vs__infographic r"
+       style="width:100%; display:block; border-radius:4px;">
+  <div class="vs__close r">
+    둘의 차이는 능력이 아닙니다.<br>
+    생각을 다루는 방식입니다.<br><br>
+    지금까지 표류하고 있었다면<br>
+    의지가 부족해서가 아닙니다.
+    <em>하루를 끝내는 방법을 몰랐을 뿐입니다.</em>
+  </div>
+</section>
+
+
+<!-- ══ S5: 모온 소개 ════════════════════════ -->
+<section class="sec" style="padding-top:0">
+  <!-- [IMAGE] desk_night.png — 밤 책상, 램프, 차 한잔, 야경 -->
+  <img src="desk_night.png" alt="밤의 공간" class="intro__img r">
+  <div class="intro__img-ph r"><span>image · 밤의 공간</span></div>
+
+  <h2 class="intro__h2 r">
+    매일 밤 10시 50분<br>
+    카카오톡이 도착합니다.
+  </h2>
+  <p class="intro__p r">
+    누르면 됩니다.<br>
+    90초가 흐릅니다.<br>
+    끝입니다.
+  </p>
+  <div class="intro__rule r"></div>
+
+  <!-- [VIDEO] transition.mp4— 폰 내려놓는 전환 -->
+  <div class="media r" style="margin-bottom:40px">
+    <video autoplay muted loop playsinline>
+      <source src="transition.mp4" type="video/mp4">
+    </video>
+    <div class="media__ph"><span>video · 전환 장면</span></div>
+  </div>
+
+  <p class="intro__p r">
+    아무것도 하지 않아도 됩니다.<br>
+    집중하지 않아도 됩니다.<br>
+    생각을 비우려고 애쓰지 않아도 됩니다.
+  </p>
+  <div class="intro__rule r"></div>
+  <p class="intro__p r">
+    회사도 그대로입니다.<br>
+    상사도 그대로입니다.<br>
+    내일도 출근해야 합니다.<br><br>
+    아무것도 해결되지 않습니다.
+  </p>
+  <div class="intro__rule r"></div>
+  <p class="intro__note r">
+    다만<br>
+    오늘 있었던 일을<br>
+    내일까지 가져가지 않게 됩니다.
+  </p>
+</section>
+
+
+<!-- ══ S6: 창업자 이야기 ════════════════════ -->
+<div class="founder">
+  <p class="founder__label r">왜 만들었는가</p>
+  <p class="founder__text r">
+    퇴근 후에도<br>
+    회사가 끝나지 않았습니다.<br><br>
+    생각을 멈추려고 했고<br>
+    쇼츠도 보고, 명상도 해봤습니다.<br><br>
+    하지만 문제는 생각이 아니라<br>
+    <strong>하루를 끝내지 못한 것이었습니다.</strong>
+  </p>
+</div>
+
+
+<!-- ══ S7: 찾아오는 서비스 + 가입 흐름 ══════ -->
+<section class="sec">
+  <h2 class="push__h2 r">
+    명상앱은 내가 찾아갑니다.<br>
+    M o o n 은 먼저 찾아옵니다.
+  </h2>
+  <!-- [IMAGE] vs_meditation.png — 명상앱 vs 모온 비교 카드 -->
+  <img src="vs_meditation.png"
+       alt="명상앱 vs 모온 비교"
+       class="r"
+       style="width:100%; display:block; margin-bottom:56px; border-radius:4px;">
+
+  <h3 class="flow__h2 r">가입 후 이렇게 진행됩니다.</h3>
+  <div class="flow__steps">
+    <div class="flow__step r">
+      <span class="flow__n">01</span>
+      <div class="flow__t">
+        <strong>아래 버튼을 누릅니다</strong>
+        <span>카카오톡 채널 추가 화면이 열립니다.</span>
+      </div>
+    </div>
+    <div class="flow__step r">
+      <span class="flow__n">02</span>
+      <div class="flow__t">
+        <strong>채널을 추가합니다</strong>
+        <span>10초면 됩니다.</span>
+      </div>
+    </div>
+    <div class="flow__step r">
+      <span class="flow__n">03</span>
+      <div class="flow__t">
+        <strong>오늘 밤 10시 50분</strong>
+        <span>모온이 먼저 연락합니다.</span>
+      </div>
+    </div>
+    <div class="flow__step r">
+      <span class="flow__n">04</span>
+      <div class="flow__t">
+        <strong>링크를 누릅니다</strong>
+        <span>90초가 시작됩니다.</span>
+      </div>
+    </div>
+    <div class="flow__step r">
+      <span class="flow__n">05</span>
+      <div class="flow__t">
+        <strong>끝입니다</strong>
+        <span>오늘 하루가 닫힙니다.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ S8: 과학적 근거 ══════════════════════ -->
+<section class="sec">
+  <h2 class="ev__intro r">
+    왜 이런 방식이<br>작동할까요.
+  </h2>
+
+  <!-- [IMAGE] evidence_icons.png -->
+  <img src="evidence_icons.png"
+       alt="근거 아이콘" class="ev__icons r">
+  <div class="ev__icons-ph r"><span>image · 근거 아이콘</span></div>
+
+  <div class="ev__list">
+    <div class="ev__item ev__item--hi r">
+      <p class="ev__name">자이가르닉 효과</p>
+      <p class="ev__desc">
+        인간의 뇌는 끝나지 않은 일을 계속 붙잡습니다.<br>
+        퇴근 후에도 회사 생각이 반복되는 이유입니다.<br>
+        의식적으로 오늘을 닫아야 뇌가 내려놓습니다.
+      </p>
+      <p class="ev__cite">Zeigarnik, B. (1927). Über das Behalten von erledigten und unerledigten Handlungen. Psychologische Forschung.</p>
+      <a href="https://www.verywellmind.com/zeigarnik-effect-memory-overview-4175150"
+         class="ev__link" target="_blank" rel="noopener">출처 보기 ↗</a>
+    </div>
+    <div class="ev__item r">
+      <p class="ev__name">도널드 위니컷 — 홀딩 환경</p>
+      <p class="ev__desc">
+        건강한 사람은 혼자 있을 수 있는 사람이라고 말했습니다.<br>
+        혼자 있는 능력은<br>
+        안전한 공간이 반복될 때 만들어집니다.<br><br>
+        모온은 매일 밤<br>
+        그 작은 공간을 만듭니다.
+      </p>
+      <p class="ev__cite">Winnicott, D.W. (1958). The Capacity to be Alone. International Journal of Psychoanalysis, 39, 416–420.</p>
+      <a href="https://www.semanticscholar.org/paper/The-capacity-to-be-alone.-Winnicott/b49133a8dcc46979911d506b75ca2407d787b74f"
+         class="ev__link" target="_blank" rel="noopener">출처 보기 ↗</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ S9: 베타 ════════════════════════════ -->
+<div class="beta">
+  <div class="beta__badge r">Beta</div>
+  <h2 class="beta__h2 r">현재 모온은 베타 서비스입니다.</h2>
+  <p class="beta__p r">
+    우리는 아직<br>
+    삶이 바뀌었다고 말하지 않습니다.
+  </p>
+  <p class="beta__p r">
+    대신<br>
+    정말 사람들에게 하루를 끝내는 능력이<br>
+    필요한지 검증하고 있습니다.
+  </p>
+  <p class="beta__free r">베타 기간 동안 무료입니다.</p>
+</div>
+
+
+<!-- ══ S10: Q&A ═══════════════════════════ -->
+<section class="sec">
+  <h2 class="qa__h2 r">자주 묻는 질문</h2>
+
+  <div class="qa__item r">
+    <div class="qa__q"><span class="qa__q-t">90초로 뭐가 달라지나요?</span><span class="qa__ico"></span></div>
+    <div class="qa__a">90초 자체가 사람을 바꾸지는 않습니다. 중요한 건 매일 같은 시간, 같은 방식으로 하루를 끝내는 신호를 반복하는 것입니다. 양치도 2분이면 끝나지만 우리의 치아를 지켜줍니다. 모온은 하루를 끝내는 작은 의식(Ritual)을 만드는 서비스입니다.</div>
+  </div>
+  <div class="qa__item r">
+    <div class="qa__q"><span class="qa__q-t">그냥 유튜브 명상 틀면 되는 거 아닌가요?</span><span class="qa__ico"></span></div>
+    <div class="qa__a">가능합니다. 하지만 대부분의 사람은 피곤한 밤에 찾아가서 재생하는 것조차 하지 않습니다. 모온은 먼저 찾아오는 서비스입니다. 생각보다 그 차이가 큽니다.</div>
+  </div>
+  <div class="qa__item r">
+    <div class="qa__q"><span class="qa__q-t">명상과 무엇이 다른가요?</span><span class="qa__ico"></span></div>
+    <div class="qa__a">명상은 생각을 비우려는 노력이 필요합니다. 모온은 아무것도 하지 않아도 됩니다. 눈을 감아도 되고, 폰을 내려놔도 되고, 그냥 가만히 있어도 됩니다. 수행이 아니라 하루를 마무리하는 신호에 가깝습니다.</div>
+  </div>
+  <div class="qa__item r">
+    <div class="qa__q"><span class="qa__q-t">왜 무료인가요?</span><span class="qa__ico"></span></div>
+    <div class="qa__a">현재는 베타 기간입니다. 우리는 먼저 사람들이 정말 '하루를 끝내는 능력'을 필요로 하는지 확인하고 있습니다. 지금 참여하시는 분들은 가장 먼저 모온을 경험하는 초기 사용자입니다.</div>
+  </div>
+  <div class="qa__item r">
+    <div class="qa__q"><span class="qa__q-t">의지가 약한데 가능한가요?</span><span class="qa__ico"></span></div>
+    <div class="qa__a">그래서 모온은 의지력을 요구하지 않습니다. 매일 밤 찾아오고, 90초만 지나면 끝납니다. 더 열심히 하라고 말하지 않습니다.</div>
+  </div>
+  <div class="qa__item r">
+    <div class="qa__q"><span class="qa__q-t">이상한 자기계발 서비스 아닌가요?</span><span class="qa__ico"></span></div>
+    <div class="qa__a">아닙니다. 모온은 인생을 바꾸겠다고 말하지 않습니다. 성공도, 동기부여도 약속하지 않습니다. 다만 오늘 있었던 일을 오늘 안에 끝낼 수 있도록 돕습니다.</div>
+  </div>
+  <div class="qa__item r">
+    <div class="qa__q"><span class="qa__q-t">매일 해야 하나요?</span><span class="qa__ico"></span></div>
+    <div class="qa__a">빠져도 괜찮습니다. 의식은 반복될 때 힘을 가지지만, 모온은 완벽하게 하는 사람이 아니라 다시 돌아오는 사람을 위한 서비스입니다.</div>
+  </div>
+</section>
+
+
+<!-- ══ S11: 선언 ═══════════════════════════ -->
+<div class="decl">
+  <p class="decl__p r">
+    우리는 당신의 인생을<br>바꾸겠다고 말하지 않습니다.<br><br>
+    다만<br>
+    오늘 있었던 일을<br>
+    <strong>오늘 안에 끝낼 수 있게 돕습니다.</strong>
+  </p>
+</div>
+
+
+<!-- ══ S12: 최종 CTA ════════════════════════ -->
+<div class="final">
+  <div class="final__bg">
+    <!-- [VIDEO] morning_light.mp4 — 새벽빛, 창문, 희망적 -->
+    <video autoplay muted loop playsinline>
+      <source src="morning_light.mp4" type="video/mp4">
+    </video>
+    <div class="final__bg-ph"></div>
+  </div>
+  <div class="final__ov"></div>
+  <div class="final__c">
+    <h2 class="final__h2 r">
+      지금도 회사 생각을<br>하고 있다면<br>
+      오늘 밤<br>90초만 빌려주세요.
+    </h2>
+    <p class="final__sub r d1">
+      매일 밤 찾아오는 하루 종료 신호.
+    </p>
+    <a href="https://pf.kakao.com/_xdNdxhX"
+       class="btn btn--lg r d2"
+       target="_blank" rel="noopener">
+      오늘 밤 모온 시작하기
+    </a>
+    <p class="final__brand r d3">M o o n</p>
+  </div>
+</div>
+
+
+<!-- ══ FOOTER ══════════════════════════════ -->
+<footer>
+  <p>2026 M o o n</p>
+</footer>
+
+
+<script>
+/* 스크롤 리빌 */
+(function(){
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); }
+    });
+  }, { threshold:.08 });
+  document.querySelectorAll('.r').forEach(el => io.observe(el));
+})();
+
+/* Q&A 토글 */
+(function(){
+  document.querySelectorAll('.qa__q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.closest('.qa__item');
+      const open = item.classList.contains('open');
+      document.querySelectorAll('.qa__item.open').forEach(i => i.classList.remove('open'));
+      if(!open) item.classList.add('open');
+    });
+  });
+})();
+
+/* 미디어 폴백 */
+(function(){
+  document.querySelectorAll('video').forEach(v => {
+    v.addEventListener('error', () => {
+      v.style.display = 'none';
+      const ph = v.nextElementSibling;
+      if(ph) ph.style.display = 'flex';
+    });
+  });
+  document.querySelectorAll('img.intro__img, img.ev__icons').forEach(img => {
+    img.addEventListener('error', () => {
+      img.style.display = 'none';
+      const ph = img.nextElementSibling;
+      if(ph) ph.style.display = 'flex';
+    });
+  });
+})();
+</script>
+</body>
+</html>
